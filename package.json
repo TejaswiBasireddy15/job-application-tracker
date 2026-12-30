@@ -1,0 +1,1 @@
+{"description":"Personal portfolio project: full-stack job application tracker with status pipeline, salary ranges, follow-up dates, and stats (TypeScript + Node.js, zero dependencies).","engines":{"node":">=22"},"name":"job-application-tracker","private":true,"scripts":{"start":"node src/server.ts","test":"node --test test/*.test.ts"},"type":"module","version":"1.0.0"}
