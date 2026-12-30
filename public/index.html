@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Job Application Tracker</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.5rem;text-align:left}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem;margin-bottom:1rem}</style>
+</head>
+<body>
+<h1>Job Application Tracker</h1>
+<p>Personal portfolio project. Demo seed rows are labeled as demo data.</p>
+<p id="stats"></p>
+<form id="add">
+  <input name="company" placeholder="Company" required>
+  <input name="role" placeholder="Role" required>
+  <input name="location" placeholder="Location">
+  <select name="workplace"><option>remote</option><option>hybrid</option><option>onsite</option></select>
+  <input name="salaryMin" type="number" placeholder="Salary min">
+  <input name="salaryMax" type="number" placeholder="Salary max">
+  <input name="appliedOn" type="date" required>
+  <input name="followUpOn" type="date">
+  <button>Add application</button>
+</form>
+<table><thead><tr><th>Company</th><th>Role</th><th>Location</th><th>Status</th><th>Salary</th><th>Applied</th><th>Follow up</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<script>
+async function load() {
+  const apps = await (await fetch('/api/applications')).json();
+  document.getElementById('rows').innerHTML = apps.map(a =>
+    `<tr><td>${a.company}</td><td>${a.role}</td><td>${a.location} (${a.workplace})</td><td>${a.status}</td><td>${a.salaryMin ?? ''}–${a.salaryMax ?? ''}</td><td>${a.appliedOn}</td><td>${a.followUpOn ?? ''}</td></tr>`).join('');
+  const stats = await (await fetch('/api/stats')).json();
+  document.getElementById('stats').textContent = `${stats.total} applications · ${stats.active} active`;
+}
+document.getElementById('add').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  for (const k of ['salaryMin','salaryMax']) data[k] = data[k] ? Number(data[k]) : null;
+  if (!data.followUpOn) data.followUpOn = null;
+  await fetch('/api/applications', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+  e.target.reset();
+  load();
+});
+load();
+</script>
+</body>
+</html>
